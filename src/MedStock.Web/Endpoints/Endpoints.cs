@@ -22,14 +22,27 @@ public static class AppEndpoints
         {
             if (mode is "light" or "dark")
             {
+                var domain = ThemeCookieDomainFor(ctx.Request.Host.Host);
+                // Drop the older host-only cookie so it can't shadow the shared one.
+                if (domain is not null) ctx.Response.Cookies.Delete(AppTheme.CookieName, new CookieOptions { Path = "/" });
                 ctx.Response.Cookies.Append(AppTheme.CookieName, mode, new CookieOptions
                 {
-                    Expires = DateTimeOffset.UtcNow.AddYears(1), Path = "/", SameSite = SameSiteMode.Lax,
+                    Expires = DateTimeOffset.UtcNow.AddYears(1), Path = "/", Domain = domain, SameSite = SameSiteMode.Lax,
                     Secure = ctx.Request.IsHttps, IsEssential = true
                 });
             }
             return Results.LocalRedirect(SafeLocal(returnUrl));
         }).ExcludeFromDescription();
+
+    /// <summary>Parent domain shared with the portfolio and the other demo, so one theme choice applies to all of them.</summary>
+    public const string SharedThemeCookieDomain = "alonsomiguel.com";
+
+    /// <summary>The shared parent domain on alonsomiguel.com and its subdomains; null (host-only cookie) anywhere else, such as localhost.</summary>
+    public static string? ThemeCookieDomainFor(string host) =>
+        host.Equals(SharedThemeCookieDomain, StringComparison.OrdinalIgnoreCase)
+        || host.EndsWith("." + SharedThemeCookieDomain, StringComparison.OrdinalIgnoreCase)
+            ? SharedThemeCookieDomain
+            : null;
 
     public static void MapAccountEndpoints(this WebApplication app)
     {

@@ -1,11 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" style="@HtmlStyle">
+<html lang="en" class="@HtmlClass" style="@HtmlStyle">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="MedStock: healthcare inventory and order management demo with real-time updates. Synthetic data." />
-    <meta name="theme-color" content="#0B1120" />
+    @if (ThemeMode is null)
+    {
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FAFC" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B1120" />
+    }
+    else
+    {
+        <meta name="theme-color" content="@(ThemeMode == "light" ? "#F8FAFC" : "#0B1120")" />
+    }
     <title>MedStock</title>
     <BasePath />
     <ResourcePreloader />
@@ -42,7 +50,12 @@
     }
 
     // Paint the correct background/color-scheme before CSS loads (no flash, no JS).
-    private string HtmlStyle => ThemeMode == "light"
-        ? "color-scheme:light;background-color:#F8FAFC"
-        : "color-scheme:dark;background-color:#0B1120";
+    // No saved choice: the "theme-system" class lets app.css pick light or dark from prefers-color-scheme.
+    private string? HtmlClass => ThemeMode is null ? "theme-system" : null;
+    private string? HtmlStyle => ThemeMode switch
+    {
+        "light" => "color-scheme:light;background-color:#F8FAFC",
+        "dark" => "color-scheme:dark;background-color:#0B1120",
+        _ => null
+    };
 }

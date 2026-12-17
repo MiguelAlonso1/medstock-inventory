@@ -1,6 +1,11 @@
 @inherits LayoutComponentBase
 
-<MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="@(ThemeMode != "light")" />
+<MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="@(ThemeMode != "light")" ObserveSystemDarkModeChange="@(ThemeMode is null)" />
+@if (ThemeMode is null)
+{
+    @* No saved choice: the light palette applies when the OS is in light mode, from the first paint (the login page has no circuit). *@
+    <SystemLightPalette Theme="AppTheme.Theme" IsDarkMode="false" ObserveSystemDarkModeChange="false" />
+}
 <MudPopoverProvider />
 <main id="main" class="auth-shell">
     @Body

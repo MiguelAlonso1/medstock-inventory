@@ -6,6 +6,7 @@
 - Icons: only MudBlazor's built-in icons (`Icons.Material.*` / `Icons.Custom.*`). No icon fonts, SVG packs or emoji. (`wwwroot/favicon.svg` is the only hand-made graphic.)
 - No external libraries: no NuGet UI packages, CDN scripts/styles or third-party web fonts beyond MudBlazor and the .NET/ASP.NET Core/EF Core/Identity stack. Fonts are self-hosted (`wwwroot/fonts`, Inter).
 - No custom JavaScript: no hand-written JS files, inline `<script>` blocks or `IJSRuntime` calls. Only `blazor.web.js` and MudBlazor's bundled `MudBlazor.min.js`. Theme toggle, login and logout are cookie/form-post based; real-time is Blazor Server's SignalR circuit.
+- Theme: the `theme` cookie (`/theme/{light|dark}`, `Domain=alonsomiguel.com` in production so the portfolio and demos share it) fixes the theme. With no cookie, `Theme/SystemLightPalette.cs` adds the light palette under `prefers-color-scheme: light`, `<html>` gets `theme-system` and `app.css` shows the matching toggle (`system-dark-only` / `system-light-only`), so the first paint follows the OS, also on the static login page; with a cookie, `ObserveSystemDarkModeChange` is off.
 
 ## Overview
 MedStock: fictional healthcare inventory and order management demo (synthetic data) for Miguel Alonso's portfolio. Design language matches alonsomiguel.com (dark-first navy, indigo/cyan, Inter).

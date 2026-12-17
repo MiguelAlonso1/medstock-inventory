@@ -66,9 +66,22 @@
                 <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-3 d-block">Demo accounts use <code>@DemoUsers.Password</code> (e.g. viewer@medstock.demo).</MudText>
             </form>
             <div class="d-flex justify-center mt-4">
-                <MudButton Href="@ThemeHref" Target="_top" Size="Size.Small" Color="Color.Default" StartIcon="@(_dark ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)" data-enhance-nav="false">
-                    @(_dark ? "Light theme" : "Dark theme")
-                </MudButton>
+                @if (ThemeMode is null)
+                {
+                    @* No saved choice: CSS shows the button that matches the OS appearance. *@
+                    <MudButton Href="@ThemeHref("light")" Target="_top" Size="Size.Small" Color="Color.Default" StartIcon="@Icons.Material.Rounded.LightMode" data-enhance-nav="false" Class="system-dark-only">
+                        Light theme
+                    </MudButton>
+                    <MudButton Href="@ThemeHref("dark")" Target="_top" Size="Size.Small" Color="Color.Default" StartIcon="@Icons.Material.Rounded.DarkMode" data-enhance-nav="false" Class="system-light-only">
+                        Dark theme
+                    </MudButton>
+                }
+                else
+                {
+                    <MudButton Href="@ThemeHref(_dark ? "light" : "dark")" Target="_top" Size="Size.Small" Color="Color.Default" StartIcon="@(_dark ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)" data-enhance-nav="false">
+                        @(_dark ? "Light theme" : "Dark theme")
+                    </MudButton>
+                }
             </div>
         </MudPaper>
     </section>
@@ -82,8 +95,11 @@
 
     private bool Error => !string.IsNullOrEmpty(ErrorFlag);
     private bool _dark => ThemeMode != "light";
+    // Come back to this login page with its returnUrl, so signing in after a theme switch still lands on the page that was asked for.
+    private string LoginPath => ReturnUrl is { Length: > 0 } && SafeReturn == ReturnUrl
+        ? $"/login?returnUrl={Uri.EscapeDataString(ReturnUrl)}" : "/login";
     private string SafeReturn => MedStock.Web.Endpoints.AppEndpoints.SafeLocal(ReturnUrl);
-    private string ThemeHref => $"theme/{(_dark ? "light" : "dark")}?returnUrl={Uri.EscapeDataString("/login")}";
+    private string ThemeHref(string mode) => $"theme/{mode}?returnUrl={Uri.EscapeDataString(LoginPath)}";
 
     protected override async Task OnInitializedAsync()
     {

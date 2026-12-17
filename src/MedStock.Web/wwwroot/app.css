@@ -177,3 +177,14 @@ img { max-width: 100%; }
 .chat-wait { min-width: 120px; margin-bottom: 6px; }
 .chat-log .mud-chip { height: auto; max-width: 100%; padding-top: 4px; padding-bottom: 4px; }
 .chat-log .mud-chip .mud-chip-content { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+
+/* Theme with no saved choice (no theme cookie): follow the OS from the first paint, no JS.
+   The html class comes from App.razor; the light palette from SystemLightPalette; the toggle shows the button that fits. */
+html.theme-system { color-scheme: dark; background-color: #0B1120; }
+@media (prefers-color-scheme: light) {
+    html.theme-system { color-scheme: light; background-color: #F8FAFC; }
+    .system-dark-only { display: none !important; }
+}
+@media not all and (prefers-color-scheme: light) {
+    .system-light-only { display: none !important; }
+}
